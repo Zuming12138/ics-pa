@@ -67,6 +67,21 @@ static int cmd_si(char *args){
     return 0;
 }
 
+static int cmd_info(char *args) {
+    if (args == NULL || *args == '\0') {
+        printf("Usage: info r\n");
+        return 0;  
+    }
+
+    if (args[0] == 'r') {
+        isa_reg_display();  
+    } else {
+        printf("Unknown subcommand '%s'. Only 'info r' is supported.\n", args);
+    }
+
+    return 0; 
+}
+
 static struct {
   const char *name;
   const char *description;
@@ -76,6 +91,7 @@ static struct {
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
   { "si", "Single step execution, optionally with N steps", cmd_si },
+  { "info", "Print register information: info r", cmd_info },
 
   /* TODO: Add more commands */
 
