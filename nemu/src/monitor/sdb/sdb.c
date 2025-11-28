@@ -19,6 +19,7 @@
 #include <readline/history.h>
 #include "sdb.h"
 #include <memory/vaddr.h>
+#include <memory/paddr.h>
 
 static int is_batch_mode = false;
 
@@ -96,6 +97,12 @@ int cmd_x(char *args) {
     printf("Invalid arguments. Example: x 10 0x80000000\n");
     return 0;
   }
+
+ if (addr < PMEM_LEFT || addr > PMEM_RIGHT) {
+  printf("Address 0x%08x is out of memory range [0x%08x ~ 0x%08x]\n",
+          addr, PMEM_LEFT, PMEM_RIGHT);
+  return 0;
+ }
 
   for (int i = 0; i < N; i++) {
     uint32_t data = vaddr_read(addr, 4);
