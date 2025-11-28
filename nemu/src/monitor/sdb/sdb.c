@@ -18,6 +18,7 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 #include "sdb.h"
+#include <memory/vaddr.h>
 
 static int is_batch_mode = false;
 
@@ -82,6 +83,29 @@ static int cmd_info(char *args) {
     return 0; 
 }
 
+int cmd_x(char *args) {
+  if (args == NULL) {
+    printf("Usage: x N addr\n");
+    return 0;
+  }
+
+  int N;
+  uint32_t addr;
+
+  if (sscanf(args, "%d %x", &N, &addr) != 2) {
+    printf("Invalid arguments. Example: x 10 0x80000000\n");
+    return 0;
+  }
+
+  for (int i = 0; i < N; i++) {
+    uint32_t data = vaddr_read(addr, 4);
+    printf("0x%08x: 0x%08x\n", addr, data);
+    addr += 4;  
+  }
+
+  return 0;
+}
+
 static struct {
   const char *name;
   const char *description;
@@ -92,6 +116,7 @@ static struct {
   { "q", "Exit NEMU", cmd_q },
   { "si", "Single step execution, optionally with N steps", cmd_si },
   { "info", "Print register information: info r", cmd_info },
+  { "x", "Examine memory: x N ADDRESS", cmd_x },
 
   /* TODO: Add more commands */
 
