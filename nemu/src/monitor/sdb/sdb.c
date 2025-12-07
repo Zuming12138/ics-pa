@@ -84,6 +84,21 @@ static int cmd_info(char *args) {
     return 0; 
 }
 
+static int cmd_p(char *args) {
+    if (args == NULL){
+        printf("No expression given\n");
+        return 0;
+    }
+    bool success = false;
+    word_t value = expr(args, &success);
+    if (!success) {
+        printf("Error!: Wrong expression %s\n", args);
+        return 0;
+    } 
+    printf("%u\n", value);
+    return 0;
+    }
+
 int cmd_x(char *args) {
   if (args == NULL) {
     printf("Usage: x N addr\n");
@@ -124,6 +139,7 @@ static struct {
   { "si", "Single step execution, optionally with N steps", cmd_si },
   { "info", "Print register information: info r", cmd_info },
   { "x", "Examine memory: x N ADDRESS", cmd_x },
+  { "p", "Expression evaluation", cmd_p },
 
   /* TODO: Add more commands */
 
