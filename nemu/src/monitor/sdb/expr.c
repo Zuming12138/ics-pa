@@ -140,7 +140,121 @@ static bool make_token(char *e) {
   return true;
 }
 
+//括号匹配：
+static bool is_paired(int p, int q) {
+    if(tokens[p].type != '(' || tokens[q].type != ')') {
+      return false;
+    }
+    int n_left = 0;
+    for (int i = p+1; i <= q-1; i++) {
+        if(tokens[i].type == '('){
+            n_left++;
+        }
+        else if (tokens[i].type == ')'){
+            n_left--;
+            if (n_left < 0) {
+                return false;
+            }
+        }
+    }
+    return n_left == 0;
+}
 
+//辅助函数用来确定运算符优先级：
+static int priority(int operator) {
+    switch (operator) {
+        case '+':
+        case '-':
+            return 0;
+        case '*':
+        case '/':
+            return 1;
+        default:
+            assert(0);
+    }
+
+}
+
+static int find_main_operator_index(int p, int q){
+    int main_operator_index = -1;
+    int main_operator = -1;
+    int n_left = 0;
+    for (int i = p; i <= q; i++) {
+        int operator = tokens[i].type;
+        switch (operator) {
+            case '(':
+                n_left++;
+                break;
+            case ')':
+                n_left--;
+                break;
+            case '+':
+            case '-':
+            case '*':
+            case '/':
+                if (n_left == 0 && 
+                        (main_operator_index == -1 ||
+                         priority(operator) <=
+                         priority(main_operator))) {
+                    main_operator_index = i;
+                    main_operator = operator;
+                }
+                break;
+            default:
+                break;
+        }
+    }
+    return main_operator_index;
+}
+
+word_t eval_expr(int p, int q, bool *success) {
+	if (p > q) {  // 索引错误
+		*success = false;
+		return 0;
+	}
+	else if (p == q) {  // 单个token求值，token可能是十六进制整数、十进制整数
+		*success = true;
+		word_t result = 0;
+		switch (tokens[p].type) {
+			case TK_HEX:
+				sscanf(tokens[p].str, "%x", &result);
+				return result;
+			case TK_UINT:
+				sscanf(tokens[p].str, "%d", &result);
+				return result;
+			default:
+				Assert(false, "error token type %d", tokens[p].type);
+		}
+	}
+	else if (is_paired(p, q)) {  // token被括号包围
+		return eval_expr(p+1, q-1, success);
+	}
+	// else
+	*success = true;
+	int r = find_main_operator_index(p, q);  // 找到主运算符的下标r
+	if (r < 0) {  // 未找到主运算符
+		*success = false;
+		return 0;
+	}
+
+	word_t value_left = eval_expr(p, r-1, success);  // 计算主运算符左侧表达式
+	if (*success == false) {
+		return 0;
+	}
+	word_t value_right = eval_expr(r+1, q, success);  // 计算主运算符右侧表达式
+	if (*success == false) {
+		return 0;
+	}
+
+	switch (tokens[r].type) {  // 根据主运算符的类型计算表达式结果
+		case '+': return value_left + value_right;
+		case '-': return value_left - value_right;
+		case '*': return value_left * value_right;
+		case '/': return value_left / value_right;
+		default: assert(0);  // 未知运算符，直接终止程序
+	}
+}
+ 
 word_t expr(char *e, bool *success) {
   if (!make_token(e)) {
     *success = false;
@@ -148,7 +262,5 @@ word_t expr(char *e, bool *success) {
   }
 
   /* TODO: Insert codes to evaluate the expression. */
-  TODO();
-
-  return 0;
+    return eval_expr(0, nr_token-1, success);
 }
