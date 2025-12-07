@@ -24,7 +24,8 @@ enum {
   TK_NOTYPE = 256, TK_EQ,
 
   /* TODO: Add more token types */
-
+  TK_HEX,       //  十六进制整数
+  TK_UINT,      // 十进制整数
 };
 
 static struct rule {
@@ -39,6 +40,14 @@ static struct rule {
   {" +", TK_NOTYPE},    // spaces
   {"\\+", '+'},         // plus
   {"==", TK_EQ},        // equal
+  
+  {"-", '-'},           // 减号
+  {"\\*", '*'},         // 乘号
+  {"/", '/'},           // 除号
+  {"\\(", '('},         // 左括号
+  {"\\)", ')'},         // 右括号
+  {"0[xX][0-9a-fA-F]+", TK_HEX},           //十六进制整数
+  {"[0-9]+", TK_UINT}, // 十进制整数
 };
 
 #define NR_REGEX ARRLEN(rules)
@@ -95,7 +104,27 @@ static bool make_token(char *e) {
          */
 
         switch (rules[i].token_type) {
-          default: TODO();
+            case TK_NOTYPE: break;
+            case TK_HEX:
+            case TK_UINT:
+                 Assert(substr_len < 32, "token should less than 32 characters");
+                 strncpy(tokens[nr_token].str, substr_start, substr_len);
+                 tokens[nr_token].str[substr_len] = '\0';
+                // tokens[nr_token].type = rules[i].token_type;
+                // nr_token++;
+                // break;
+            case '+':
+            case '-':
+            case '*':
+            case '/':
+            case '(':
+            case ')':
+                 Assert(nr_token < 32,"token should less than 32");
+                 tokens[nr_token].type = rules[i].token_type;
+                 nr_token++;
+                 break;
+            default: 
+                 Assert(false, "unkonw token type %d", rules[i].token_type);
         }
 
         break;
