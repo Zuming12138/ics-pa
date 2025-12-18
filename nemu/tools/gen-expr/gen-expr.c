@@ -22,7 +22,7 @@
 #include <assert.h>
 #include <string.h>
 
-#define MAX_DEPTH 10
+#define MAX_DEPTH 5
 
 static char buf[65536] = {};
 static char code_buf[65536 + 128] = {}; // a little larger than `buf`
