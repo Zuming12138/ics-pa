@@ -214,7 +214,7 @@ void sdb_mainloop() {
 
 //test exper:
 void test_expr() {
-  FILE *fp = fopen("/ics2024/nemu/tools/gen-expr/input", "r");
+  FILE *fp = fopen("/ics2024/nemu/tools/gen-expr/build/input", "r");
   if (fp == NULL) perror("test_expr error");
 
   char *e = NULL;
