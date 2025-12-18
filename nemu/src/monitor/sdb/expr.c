@@ -54,7 +54,7 @@ static struct rule {
   {"U", 'U'},                  // 取掉U
   {"!=", TK_NE},
   {"&&", TK_AND}, 
-  {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s10|s11|a[0-7]|pc)", TK_REG},
+  {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s10|s11|a[0-7])", TK_REG},
 
 };
 
