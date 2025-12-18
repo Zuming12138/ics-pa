@@ -26,6 +26,9 @@ enum {
   /* TODO: Add more token types */
   TK_HEX,       //  十六进制整数
   TK_UINT,      // 十进制整数
+  TK_NE,
+  TK_AND,
+
 };
 
 static struct rule {
@@ -49,6 +52,8 @@ static struct rule {
   {"0[xX][0-9a-fA-F]+", TK_HEX},           //十六进制整数
   {"[0-9]+", TK_UINT}, // 十进制整数
   {"U", 'U'},                  // 取掉U
+  {"!=", TK_NE},
+  {"&&", TK_AND}, 
 
 };
 
@@ -123,6 +128,9 @@ static bool make_token(char *e) {
             case '/':
             case '(':
             case ')':
+            case TK_EQ:
+            case TK_NE:
+            case TK_AND:
                  Assert(nr_token < 32,"token should less than 32");
                  tokens[nr_token].type = rules[i].token_type;
                  nr_token++;
@@ -167,12 +175,17 @@ static bool is_paired(int p, int q) {
 //辅助函数用来确定运算符优先级：
 static int priority(int operator) {
     switch (operator) {
+        case TK_AND:
+            return 0;
+        case TK_EQ:
+        case TK_NE:
+            return 1;
         case '+':
         case '-':
-            return 0;
+            return 2;
         case '*':
         case '/':
-            return 1;
+            return 3;
         default:
             assert(0);
     }
@@ -196,6 +209,10 @@ static int find_main_operator_index(int p, int q){
             case '-':
             case '*':
             case '/':
+            case TK_EQ:
+            case TK_NE:
+            case TK_AND:
+            
                 if (n_left == 0 && 
                         (main_operator_index == -1 ||
                          priority(operator) <=
@@ -255,6 +272,9 @@ word_t eval_expr(int p, int q, bool *success) {
 		case '-': return value_left - value_right;
 		case '*': return value_left * value_right;
 		case '/': return value_left / value_right;
+        case TK_EQ:return value_left == value_right;
+        case TK_NE:return value_left != value_right;
+        case TK_AND:return value_left && value_right;
 		default: assert(0);  // 未知运算符，直接终止程序
 	}
 }
