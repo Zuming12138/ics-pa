@@ -23,6 +23,8 @@
 #include <string.h>
 
 #define MAX_DEPTH 5
+static int expr_cnt = 0; //token num
+
 
 static char buf[65536] = {};
 static char code_buf[65536 + 128] = {}; // a little larger than `buf`
@@ -78,21 +80,27 @@ static void gen_rand_op() {
 }
 
 static void gen_rand_expr(int depth) {
-  if (depth > MAX_DEPTH) {
+  if (depth > MAX_DEPTH || expr_cnt > 25) {
     gen_num();
+    expr_cnt++;
     return;
   }
 
   switch (choose(3)) {
-    case 0: gen_num(); break;
+    case 0: gen_num();
+            expr_cnt++;
+            break;
     case 1:
       gen_char('(');
+      expr_cnt++;
       gen_rand_expr(depth + 1);
       gen_char(')');
+      expr_cnt++;
       break;
     default:
       gen_rand_expr(depth + 1);
       gen_rand_op();
+      expr_cnt++;
       gen_rand_expr(depth + 1);
       break;
   }
@@ -107,6 +115,7 @@ int main(int argc, char *argv[]) {
   }
   int i;
   for (i = 0; i < loop; i ++) {
+    expr_cnt = 0;
     buf_start = buf;
     
     gen_rand_expr(0);
