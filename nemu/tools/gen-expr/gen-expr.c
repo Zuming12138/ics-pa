@@ -23,8 +23,7 @@
 #include <string.h>
 
 #define MAX_DEPTH 5
-static int expr_cnt = 0; //token num
-
+static int expr_cnt = 0; //token count
 
 static char buf[65536] = {};
 static char code_buf[65536 + 128] = {}; // a little larger than `buf`
@@ -57,7 +56,7 @@ static void gen_space() {
 static void gen_num() {
   int num = choose(INT8_MAX);
   if (buf_start < buf_end) {
-    int n_writes = snprintf(buf_start, buf_end-buf_start, "%d", num);
+    int n_writes = snprintf(buf_start, buf_end-buf_start, "%uU", num);
     if (n_writes > 0) buf_start += (n_writes < buf_end - buf_start ? n_writes : buf_end - buf_start - 1);
   }
   gen_space();
