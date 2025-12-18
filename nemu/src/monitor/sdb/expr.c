@@ -28,7 +28,7 @@ enum {
   TK_UINT,      // 十进制整数
   TK_NE,
   TK_AND,
-
+  TK_REG,
 };
 
 static struct rule {
@@ -54,6 +54,7 @@ static struct rule {
   {"U", 'U'},                  // 取掉U
   {"!=", TK_NE},
   {"&&", TK_AND}, 
+  {"\\$(\\$0|ra|sp|gp|tp|t[0-6]|s[0-9]|s10|s11|a[0-7]|pc)", TK_REG},
 
 };
 
@@ -116,6 +117,7 @@ static bool make_token(char *e) {
                 break;
             case TK_HEX:
             case TK_UINT:
+            case TK_REG:
                  Assert(substr_len < 32, "token should less than 32 characters");
                  strncpy(tokens[nr_token].str, substr_start, substr_len);
                  tokens[nr_token].str[substr_len] = '\0';
@@ -233,7 +235,7 @@ word_t eval_expr(int p, int q, bool *success) {
 		*success = false;
 		return 0;
 	}
-	else if (p == q) {  // 单个token求值，token可能是十六进制整数、十进制整数
+	else if (p == q) {  // 单个token求值，token可能是十六进制整数、十进制整数,或者寄存器
 		*success = true;
 		word_t result = 0;
 		switch (tokens[p].type) {
@@ -243,6 +245,8 @@ word_t eval_expr(int p, int q, bool *success) {
 			case TK_UINT:
 				sscanf(tokens[p].str, "%d", &result);
 				return result;
+            case TK_REG:
+                return isa_reg_str2val(tokens[p].str + 1, success);
 			default:
 				Assert(false, "error token type %d", tokens[p].type);
 		}
