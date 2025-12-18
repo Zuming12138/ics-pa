@@ -27,7 +27,7 @@ void isa_reg_display() {
     bool success = false;
     for (int i = 0; i < sizeof(regs) / sizeof(const char*); i++) {    
         word_t val = isa_reg_str2val(regs[i], &success);
-        printf("%-16s0x%-16x%d\n", regs[i], val, val);
+        printf("%-3s: 0x%08x\t", regs[i], val);
     }
     printf("pc: 0x%08x\n", cpu.pc);  
 }
