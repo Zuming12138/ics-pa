@@ -80,7 +80,7 @@ static void gen_rand_op() {
 }
 
 static void gen_rand_expr(int depth) {
-  if (depth > MAX_DEPTH || expr_cnt > 25) {
+  if (depth > MAX_DEPTH || expr_cnt > 20) {
     gen_num();
     expr_cnt++;
     return;
