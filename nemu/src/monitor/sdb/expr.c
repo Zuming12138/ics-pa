@@ -48,6 +48,8 @@ static struct rule {
   {"\\)", ')'},         // 右括号
   {"0[xX][0-9a-fA-F]+", TK_HEX},           //十六进制整数
   {"[0-9]+", TK_UINT}, // 十进制整数
+  {"U", 'U'},                  // 取掉U
+
 };
 
 #define NR_REGEX ARRLEN(rules)
@@ -104,7 +106,9 @@ static bool make_token(char *e) {
          */
 
         switch (rules[i].token_type) {
-            case TK_NOTYPE: break;
+            case TK_NOTYPE:
+            case 'U':
+                break;
             case TK_HEX:
             case TK_UINT:
                  Assert(substr_len < 32, "token should less than 32 characters");
