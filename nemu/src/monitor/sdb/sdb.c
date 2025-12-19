@@ -17,7 +17,6 @@
 #include <cpu/cpu.h>
 #include <readline/readline.h>
 #include <readline/history.h>
-#include "sdb.h"
 #include <memory/vaddr.h>
 #include <memory/paddr.h>
 
@@ -25,6 +24,10 @@ static int is_batch_mode = false;
 
 void init_regex();
 void init_wp_pool();
+void add_watchpoint(char *expr);
+void delete_watchpoint(int no);
+void print_watchpoint(void);
+word_t expr(char *e, bool *success);
 
 /* We use the `readline' library to provide more flexibility to read from stdin. */
 static char* rl_gets() {
@@ -77,8 +80,12 @@ static int cmd_info(char *args) {
 
     if (args[0] == 'r') {
         isa_reg_display();  
-    } else {
-        printf("Unknown subcommand '%s'. Only 'info r' is supported.\n", args);
+    }
+    if (args[0] == 'w'){
+        print_watchpoint();
+    }
+    else {
+        printf("Unknown subcommand '%s'. Only 'info r or info w' is supported.\n", args);
     }
 
     return 0; 
@@ -128,6 +135,25 @@ int cmd_x(char *args) {
   return 0;
 }
 
+static int cmd_w(char *args) {
+    if (args == NULL) {
+        printf("Usage: w EXPR\n");
+        return 0;
+    }
+    add_watchpoint(args);
+    return 0;
+}
+
+static int cmd_d(char *args) {
+  int no;
+  if (args == NULL || sscanf(args, "%d", &no) != 1) {
+    printf("Usage: d NO\n");
+    return 0;
+  }
+  delete_watchpoint(no);
+  return 0;
+}
+
 static struct {
   const char *name;
   const char *description;
@@ -137,9 +163,11 @@ static struct {
   { "c", "Continue the execution of the program", cmd_c },
   { "q", "Exit NEMU", cmd_q },
   { "si", "Single step execution, optionally with N steps", cmd_si },
-  { "info", "Print register information: info r", cmd_info },
+  { "info", "Print register information or watchopint information: info r or info w", cmd_info },
   { "x", "Examine memory: x N ADDRESS", cmd_x },
   { "p", "Expression evaluation", cmd_p },
+  { "w", "Set a watchpoint: w EXPR", cmd_w},
+  { "d", "Delete a watchpoint: d N", cmd_d},
 
   /* TODO: Add more commands */
 

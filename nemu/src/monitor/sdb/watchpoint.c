@@ -23,6 +23,8 @@ typedef struct watchpoint {
 
   /* TODO: Add more members if necessary */
 
+  char str[128];
+  word_t old_value;
 } WP;
 
 static WP wp_pool[NR_WP] = {};
@@ -40,4 +42,64 @@ void init_wp_pool() {
 }
 
 /* TODO: Implement the functionality of watchpoint */
+void add_watchpoint(char *str) {
+	Assert(free_ != NULL, "sorry, no free memory for new watchpoint");
 
+	bool success = false;
+	int value = expr(str, &success);
+	if (!success) {
+		printf("error: wrong expression %s\n", str);
+		return;
+	}
+	
+	WP *ptr = free_;
+	free_ = free_->next;
+	int str_length = strlen(str);
+	strncpy(ptr->str, str, str_length);
+	ptr->str[str_length] = '\0';
+	ptr->old_value = value;
+	
+	ptr->next = head;
+	head = ptr;
+	
+	printf("Watchpoint %d: %s\n", ptr->NO, ptr->str);
+
+}
+
+
+void delete_watchpoint(int no) {
+	if (head->NO == no) {
+		WP *tmp = head;
+		head = head->next;
+		tmp->next = free_;
+		free_ = tmp;
+	}
+	else {
+		WP *ptr = head;
+		while (ptr->next) {
+			if (ptr->next->NO == no) {
+				WP *tmp = ptr->next;
+				ptr->next = tmp->next;
+				tmp->next = free_;
+				free_ = tmp;
+				break;
+			}
+			ptr = ptr->next;
+		}
+	}
+}
+
+void print_watchpoint() {
+	if (head == NULL) {
+		printf("No watchpoints.\n");
+		return;
+	}
+
+	printf("Num\t\tWhat\n");
+	WP *ptr = head;
+	while (ptr) {
+		printf("%d\t\t%s\n", ptr->NO, ptr->str);
+		ptr = ptr->next;
+	}
+
+}
