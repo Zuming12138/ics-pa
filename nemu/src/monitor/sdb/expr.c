@@ -261,7 +261,7 @@ word_t eval_expr(int p, int q, bool *success) {
 				sscanf(tokens[p].str, "%x", &result);
 				return result;
 			case TK_UINT:
-				sscanf(tokens[p].str, "%d", &result);
+				sscanf(tokens[p].str, "%u", &result);
 				return result;
             case TK_REG:
                 return isa_reg_str2val(tokens[p].str + 1, success);
