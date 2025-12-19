@@ -145,7 +145,7 @@ static bool make_token(char *e) {
                      int tk = nr_token == 0 ? -1 : tokens[nr_token - 1].type;
                      if (nr_token == 0 || tk == '+' || tk == '-' 
                              || tk == '*' || tk == '/' || tk == '('
-                             || tk == TK_EQ || tk == TK_NE || tk == TK_AND){
+                             || tk == TK_EQ || tk == TK_NE || tk == TK_AND || tk == TK_NEG ){
                          tokens[nr_token].type = current_token == '*' ? TK_DEREF : TK_NEG;  
                      }
                  }
