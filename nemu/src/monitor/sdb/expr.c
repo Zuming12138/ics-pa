@@ -20,15 +20,19 @@
  */
 #include <regex.h>
 
+word_t vaddr_read(vaddr_t, int);
+
 enum {
   TK_NOTYPE = 256, TK_EQ,
 
   /* TODO: Add more token types */
   TK_HEX,       //  十六进制整数
   TK_UINT,      // 十进制整数
-  TK_NE,
-  TK_AND,
-  TK_REG,
+  TK_NE,      //！=
+  TK_AND,    //$$
+  TK_REG,    //寄存器
+  TK_DEREF,  //解引用
+  TK_NEG,    
 };
 
 static struct rule {
@@ -135,6 +139,16 @@ static bool make_token(char *e) {
             case TK_AND:
                  Assert(nr_token < 32,"token should less than 32");
                  tokens[nr_token].type = rules[i].token_type;
+
+                 int current_token = rules[i].token_type;
+                 if (current_token == '*' || current_token == '-') {
+                     int tk = nr_token == 0 ? -1 : tokens[nr_token - 1].type;
+                     if (nr_token == 0 || tk == '+' || tk == '-' 
+                             || tk == '*' || tk == '/' || tk == '('
+                             || tk == TK_EQ || tk == TK_NE || tk == TK_AND){
+                         tokens[nr_token].type = current_token == '*' ? TK_DEREF : TK_NEG;  
+                     }
+                 }
                  nr_token++;
                  break;
             default: 
@@ -188,6 +202,9 @@ static int priority(int operator) {
         case '*':
         case '/':
             return 3;
+        case TK_DEREF:
+        case TK_NEG:
+            return 4;
         default:
             assert(0);
     }
@@ -214,7 +231,8 @@ static int find_main_operator_index(int p, int q){
             case TK_EQ:
             case TK_NE:
             case TK_AND:
-            
+            case TK_DEREF:
+            case TK_NEG:
                 if (n_left == 0 && 
                         (main_operator_index == -1 ||
                          priority(operator) <=
@@ -262,14 +280,23 @@ word_t eval_expr(int p, int q, bool *success) {
 		return 0;
 	}
 
-	word_t value_left = eval_expr(p, r-1, success);  // 计算主运算符左侧表达式
+	word_t value_right = eval_expr(r+1, q, success);  //先计算主运算符右侧表达式
 	if (*success == false) {
 		return 0;
 	}
-	word_t value_right = eval_expr(r+1, q, success);  // 计算主运算符右侧表达式
-	if (*success == false) {
-		return 0;
-	}
+
+    if (tokens[r].type == TK_DEREF){
+        return vaddr_read(value_right, 4);
+    }
+
+    if (tokens[r].type == TK_NEG){
+        return -value_right;
+    }
+
+    word_t value_left = eval_expr(p, r-1, success);   //随后再计算左侧表达式
+    if (*success == false){
+        return 0;
+    }
 
 	switch (tokens[r].type) {  // 根据主运算符的类型计算表达式结果
 		case '+': return value_left + value_right;
