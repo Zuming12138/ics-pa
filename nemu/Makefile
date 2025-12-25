@@ -61,3 +61,15 @@ else
 # Include rules to build NEMU
 include $(NEMU_HOME)/scripts/native.mk
 endif
+
+
+count:
+	@echo "Total lines (.c/.h):"
+	@find . -name "*.c" -o -name "*.h" | xargs wc -l | tail -n 1
+
+count-noblank:
+	@echo "Total non-blank lines (.c/.h):"
+	@find . -name "*.c" -o -name "*.h" \
+	| xargs grep -v '^[[:space:]]*$$' \
+	| wc -l
+
